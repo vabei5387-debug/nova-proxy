@@ -12,6 +12,14 @@ app.disable("x-powered-by");
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",").map(x => x.trim()).filter(Boolean);
 
+function isAllowedOrigin(origin) {
+  if (!origin) return true;
+
+  if (allowedOrigins.includes(origin)) return true;
+
+  return /^https:\/\/\d+-atari-embeds\.googleusercontent\.com$/.test(origin);
+}
+
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({
   origin(origin, callback) {
