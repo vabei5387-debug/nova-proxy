@@ -23,7 +23,7 @@ function isAllowedOrigin(origin) {
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    if (isAllowedOrigin(origin)) return callback(null, true);
     return callback(new Error("Origin not permitted"));
   },
   methods: ["GET"]
