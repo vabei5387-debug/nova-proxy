@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOVA Game Viewer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#eef2ff;font-family:Arial,sans-serif}
+header{height:58px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:#10192a;border-bottom:1px solid #293653}
+.brand{font-size:20px;font-weight:900;letter-spacing:2px}
+.brand span{color:#8995ff}
+.status{font-size:11px;color:#aab6d0}
+main{height:calc(100vh - 58px);display:flex;flex-direction:column}
+.toolbar{display:flex;gap:8px;padding:10px;background:#0d1423}
+input{flex:1;min-width:0;background:#18243b;color:white;border:1px solid #344565;border-radius:8px;padding:12px}
+button{background:#243454;color:white;border:1px solid #3a4d70;border-radius:8px;padding:10px 14px;cursor:pointer}
+button:hover{background:#354c78}
+#launch{background:#6578ff;border:0;font-weight:bold}
+#message{padding:10px 14px;color:#aab6d0;font-size:12px}
+#game{width:100%;flex:1;border:0;background:#05070c}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>✦</span> NOVA <small>GAME VIEWER</small></div>
+  <div class="status">SEPARATE GAME TAB</div>
+</header>
+<main>
+  <div class="toolbar">
+    <input id="gameUrl" placeholder="Enter a game URL..." autocomplete="url">
+    <button id="launch">LOAD GAME</button>
+    <button id="full">FULLSCREEN</button>
+  </div>
+  <div id="message">Enter a game URL to try loading it.</div>
+  <iframe
+    id="game"
+    title="NOVA game area"
+    sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads"
+    allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"
+    allowfullscreen>
+  </iframe>
+</main>
+<script>
+const input=document.getElementById("gameUrl");
+const frame=document.getElementById("game");
+const message=document.getElementById("message");
+
+function loadGame(){
+  let value=input.value.trim();
+
+  if(!value){
+    message.textContent="Enter a game URL first.";
+    return;
+  }
+
+  if(!/^https?:\/\//i.test(value)){
+    value="https://"+value;
+  }
+
+  try{
+    const url=new URL(value);
+
+    if(!["https:","http:"].includes(url.protocol)){
+      throw new Error("Only HTTP and HTTPS addresses are supported.");
+    }
+
+    frame.src=url.href;
+    message.textContent="Trying to load: "+url.hostname+
+      ". If the website blocks embedding, the game may not appear.";
+
+  }catch(error){
+    message.textContent=error.message;
+  }
+}
+
+document.getElementById("launch").addEventListener("click",loadGame);
+input.addEventListener("keydown",event=>{
+  if(event.key==="Enter")loadGame();
+});
+
+document.getElementById("full").addEventListener("click",async()=>{
+  try{
+    await frame.requestFullscreen();
+  }catch{
+    message.textContent="Fullscreen is unavailable for this game.";
+  }
+});
+</script>
+</body>
+</html>
