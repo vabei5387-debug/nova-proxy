@@ -1,0 +1,104 @@
+<!-- NOVA PROXY frontend. Paste this entire block into Google Sites > Insert > Embed > Embed code. -->
+<div id="nova">
+  <header class="top">
+    <div class="brand"><span>✦</span> NOVA <small>PROXY</small></div>
+    <div class="status"><i></i> BROWSER READY</div>
+  </header>
+  <nav class="toolbar">
+    <button id="back" title="Back">←</button><button id="forward" title="Forward">→</button>
+    <button id="refresh" title="Refresh">↻</button><button id="home" title="Home">⌂</button>
+    <form id="addressForm"><span>🔒</span><input id="address" placeholder="Enter a website address..." autocomplete="url"><button class="go" type="submit">GO →</button></form>
+    <button id="full" title="Fullscreen">⛶</button>
+  </nav>
+  <div class="tabs"><button class="tab active">✦ New tab</button><button id="newTab" title="New tab">＋</button><span id="tabCount">1 TAB</span></div>
+  <main id="viewer">
+    <section id="welcome">
+      <div class="star">✦</div><h1>Explore the web.</h1><p>Your web, your way.</p>
+      <form id="welcomeForm"><input id="search" placeholder="Search or enter a website..." autocomplete="off"><button type="submit">EXPLORE →</button></form>
+      <div class="quick"><button data-url="https://www.wikipedia.org">Wikipedia</button><button data-url="https://www.example.com">Example</button></div>
+      <p class="hint">Connect your deployed backend to start.</p>
+    </section>
+    <section id="results" hidden><div id="pageInfo">Loading website...</div><div id="pageContent"></div></section>
+  </main>
+  <footer><span>✦ NOVA PROXY</span><span id="connection">NOT CONNECTED</span></footer>
+</div>
+<style>
+#nova{--bg:#090d18;--line:#24314b;--blue:#6578ff;--text:#eef2ff;font-family:Arial,sans-serif;background:var(--bg);color:var(--text);min-height:650px;height:85vh;display:flex;flex-direction:column;border:1px solid #283650;border-radius:14px;overflow:hidden;box-sizing:border-box}
+#nova *{box-sizing:border-box}#nova button,#nova input{font:inherit}
+#nova button{color:var(--text);background:#19243a;border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+#nova button:hover{background:#2b3b60}
+#nova .top{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--line)}
+#nova .brand{font-size:21px;font-weight:900;letter-spacing:2px}#nova .brand span{color:#8995ff}#nova .brand small{font-size:11px;color:#8794b5}
+#nova .status{font-size:10px;color:#a9b5ce;letter-spacing:1px}#nova .status i{display:inline-block;width:8px;height:8px;background:#e7a83f;border-radius:50%;margin-right:7px}
+#nova .toolbar{display:flex;gap:7px;align-items:center;padding:12px;background:#0d1423;border-bottom:1px solid var(--line)}
+#nova .toolbar>button{font-size:18px;padding:9px 12px}
+#nova #addressForm{flex:1;display:flex;gap:8px;align-items:center;background:#18233a;border:1px solid #344362;border-radius:9px;padding:4px 8px;min-width:0}
+#nova #addressForm input{flex:1;min-width:0;background:transparent;color:white;border:0;outline:0;padding:8px 2px}
+#nova .go,#nova #welcomeForm button{background:var(--blue);border:0;font-weight:bold}
+#nova .tabs{display:flex;gap:8px;padding:9px 12px;background:#0d1423;align-items:center}
+#nova .tab.active{background:#202d49}#nova #tabCount{margin-left:auto;color:#7888a9;font-size:10px}
+#nova #viewer{flex:1;min-height:0;overflow:auto;background:#0b1120;position:relative}
+#nova #welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px 15px}
+#nova .star{font-size:54px;color:#8490ff}#nova #welcome h1{font-size:clamp(25px,5vw,42px);margin:15px 0 5px}#nova #welcome p{color:#99a8c5}
+#nova #welcomeForm{display:flex;width:min(570px,100%);padding:7px;background:#18243b;border:1px solid #344565;border-radius:12px;margin-top:25px;gap:8px}
+#nova #welcomeForm input{flex:1;min-width:0;border:0;outline:0;color:white;background:transparent;padding:10px}
+#nova .quick{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}#nova .hint{font-size:12px;margin-top:35px}
+#nova #results{min-height:100%;background:white;color:#222}#nova #pageInfo{padding:10px 15px;background:#17243b;color:#dce4ff;font-size:12px}
+#nova #pageContent{padding:15px;color:#222;background:white;min-height:400px;overflow-wrap:anywhere}
+#nova #pageContent a{color:#315dcc}#nova #pageContent img{max-width:100%;height:auto}#nova #pageContent pre{white-space:pre-wrap;overflow:auto}
+#nova footer{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;color:#8593b1;background:#10192a;border-top:1px solid var(--line);font-size:10px;letter-spacing:1px}
+#nova:fullscreen{height:100vh;border-radius:0}#nova [hidden]{display:none!important}
+@media(max-width:550px){#nova{height:85vh;min-height:580px}#nova .status{display:none}#nova .toolbar{gap:4px;padding:7px}#nova .toolbar>button{padding:8px}#nova .go{font-size:11px}#nova footer{font-size:8px}}
+</style>
+<script>
+(() => {
+  const root=document.getElementById("nova"); if(!root||root.dataset.started)return; root.dataset.started="yes";
+  const $=id=>root.querySelector("#"+id);
+  // Replace with your deployed Render service URL.
+  const BACKEND="https://YOUR-RENDER-SERVICE.onrender.com";
+  let historyList=[],historyIndex=-1,loading=false;
+  function normalize(value){
+    value=value.trim();if(!value)return "";
+    if(!/^https?:\/\//i.test(value))value=value.includes(".")&&!value.includes(" ")?"https://"+value:"https://www.google.com/search?q="+encodeURIComponent(value);
+    try{const u=new URL(value);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}
+  }
+  async function navigate(value,addHistory=true){
+    const url=normalize(value);if(!url||loading)return;loading=true;
+    $("address").value=url;$("welcome").hidden=true;$("results").hidden=false;
+    $("pageInfo").textContent="Connecting to proxy...";$("pageContent").textContent="Loading...";$("connection").textContent="CONNECTING";
+    if(addHistory){historyList=historyList.slice(0,historyIndex+1);historyList.push(url);historyIndex++}
+    try{
+      if(BACKEND.includes("YOUR-RENDER-SERVICE"))throw new Error("Backend URL has not been configured.");
+      const response=await fetch(BACKEND+"/api/proxy?url="+encodeURIComponent(url));
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"Proxy request failed");
+      if(!data.html)throw new Error("No HTML content returned");
+      const doc=new DOMParser().parseFromString(data.html,"text/html");
+      doc.querySelectorAll("script,iframe,frame,frameset,object,embed,base,form,style,link").forEach(el=>el.remove());
+      doc.querySelectorAll("*").forEach(el=>[...el.attributes].forEach(a=>{
+        if(/^on/i.test(a.name)||(["href","src","xlink:href"].includes(a.name.toLowerCase())&&/^\s*javascript:/i.test(a.value)))el.removeAttribute(a.name);
+      }));
+      const content=$("pageContent");content.replaceChildren();
+      const page=document.createElement("div");page.innerHTML=doc.body?doc.body.innerHTML:data.html;content.appendChild(page);
+      $("pageInfo").textContent=(data.title||url)+" — simplified page view";
+      $("connection").textContent="BACKEND CONNECTED";root.querySelector(".status i").style.background="#38d996";
+      page.addEventListener("click",event=>{
+        const link=event.target.closest("a");if(!link)return;
+        const href=link.getAttribute("href");if(!href||href.startsWith("#"))return;
+        event.preventDefault();try{navigate(new URL(href,data.finalUrl||url).href)}catch{}
+      });
+    }catch(error){
+      $("pageInfo").textContent="NOVA PROXY";$("pageContent").textContent="Unable to load this website.\n\n"+error.message;
+      $("connection").textContent="CONNECTION ERROR";
+    }finally{loading=false}
+  }
+  $("addressForm").addEventListener("submit",e=>{e.preventDefault();navigate($("address").value)});
+  $("welcomeForm").addEventListener("submit",e=>{e.preventDefault();navigate($("search").value)});
+  root.querySelectorAll("[data-url]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.url)));
+  $("back").addEventListener("click",()=>{if(historyIndex>0){historyIndex--;navigate(historyList[historyIndex],false)}});
+  $("forward").addEventListener("click",()=>{if(historyIndex<historyList.length-1){historyIndex++;navigate(historyList[historyIndex],false)}});
+  $("refresh").addEventListener("click",()=>{if(historyIndex>=0)navigate(historyList[historyIndex],false)});
+  $("home").addEventListener("click",()=>{$("results").hidden=true;$("welcome").hidden=false;$("address").value=""});
+  $("full").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await root.requestFullscreen();else await document.exitFullscreen()}catch{alert("Fullscreen unavailable in this embed.")}});
+  $("newTab").addEventListener("click",()=>alert("Multiple independent tabs are not implemented in this prototype."));
+})();
+</script>
