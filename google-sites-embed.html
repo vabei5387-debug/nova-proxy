@@ -55,7 +55,7 @@
   const root=document.getElementById("nova"); if(!root||root.dataset.started)return; root.dataset.started="yes";
   const $=id=>root.querySelector("#"+id);
   // Replace with your deployed Render service URL.
-  const BACKEND="https://YOUR-RENDER-SERVICE.onrender.com";
+  const BACKEND="https://nova-proxy-1nv8.onrender.com";
   let historyList=[],historyIndex=-1,loading=false;
   function normalize(value){
     value=value.trim();if(!value)return "";
